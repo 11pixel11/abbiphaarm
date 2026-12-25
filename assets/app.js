@@ -1,4 +1,5 @@
 'use strict';
+const SITE_ROOT = new URL('../', document.currentScript.src);
 const EMAIL='info@abbipharm.ru';
 const qs=(s,c=document)=>c.querySelector(s), qsa=(s,c=document)=>[...c.querySelectorAll(s)];
 const validIds=new Set(['hyaluron','leuzea','papaya','chondroitin']);
@@ -11,7 +12,7 @@ function showDialog(d){if(!d.open)d.showModal()}
 function renderCart(){
  const items=qs('#cart-items');items.replaceChildren();
  const ids=Object.keys(cart);qs('#cart-form').hidden=!ids.length;
- if(!ids.length){const div=document.createElement('div');div.className='cart-empty';div.innerHTML='<p>В корзине пока нет продукции.</p><a href="/products/" class="btn outline">Перейти в каталог</a>';items.append(div);return}
+ if(!ids.length){const div=document.createElement('div');div.className='cart-empty';div.innerHTML='<p>В корзине пока нет продукции.</p><a class="btn outline">Перейти в каталог</a>';div.querySelector('a').href = new URL('products/', SITE_ROOT).href;items.append(div);return}
  ids.forEach(id=>{const row=document.createElement('div');row.className='cart-item';
  const title=document.createElement('strong');title.textContent=catalog[id];row.append(title);
  const label=document.createElement('label');label.textContent='Количество';const input=document.createElement('input');input.type='number';input.min='1';input.max='99999';input.value=cart[id];input.setAttribute('aria-label','Количество: '+catalog[id]);label.append(input);row.append(label);
