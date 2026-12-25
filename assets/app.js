@@ -2,8 +2,8 @@
 const SITE_ROOT = new URL('../', document.currentScript.src);
 const EMAIL='info@abbipharm.ru';
 const qs=(s,c=document)=>c.querySelector(s), qsa=(s,c=document)=>[...c.querySelectorAll(s)];
-const validIds=new Set(['hyaluron','leuzea','papaya','chondroitin']);
-const catalog={hyaluron:'Гиалуроновая кислота',leuzea:'Экстракт левзеи',papaya:'Экстракт папайи (папаин)',chondroitin:'Хондроитин'};
+const catalog=window.ABBIPHARM_CATALOG;
+const validIds=new Set(Object.keys(catalog));
 let cart={};
 try{const saved=JSON.parse(localStorage.getItem('abbipharm-cart-v1')||'{}');Object.entries(saved).forEach(([id,n])=>{if(validIds.has(id)&&Number.isInteger(n)&&n>0)cart[id]=Math.min(n,99999)})}catch{}
 function save(){try{localStorage.setItem('abbipharm-cart-v1',JSON.stringify(cart))}catch{};qs('#cart-count').textContent=Object.values(cart).reduce((a,b)=>a+b,0);qsa('[data-add]').forEach(b=>b.textContent=cart[b.dataset.add]?'Добавить ещё':'В корзину запроса')}
@@ -31,9 +31,11 @@ qsa('.request-form').forEach(f=>f.addEventListener('submit',ev=>{ev.preventDefau
  const b=document.createElement('button');b.type='button';b.className='btn outline';b.textContent='Скопировать текст письма';b.onclick=async()=>{try{await navigator.clipboard.writeText(body);b.textContent='Скопировано'}catch{const t=document.createElement('textarea');t.value=body;result.append(t);t.select()}};result.append(b);
  location.href='mailto:'+EMAIL+'?subject='+encodeURIComponent(topic)+'&body='+encodeURIComponent(body);
 }));
-const menu=qs('.menu-toggle');menu.onclick=()=>{const nav=qs('.navbar nav');const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};
+const menu=qs('.menu-toggle');menu.onclick=()=>{const nav=qs('.navbar nav');const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Закрыть меню':'Открыть меню')};
 let cat='all';const search=qs('#product-search');
 function filter(){let count=0;const query=(search?.value||'').trim().toLowerCase();qsa('.product-card').forEach(p=>{const show=(cat==='all'||p.dataset.category===cat)&&p.dataset.search.toLowerCase().includes(query);p.hidden=!show;count+=Number(show)});qs('#catalog-count').textContent='Найдено: '+count;qs('#no-products').hidden=count!==0}
 qsa('[data-filter]').forEach(b=>b.onclick=()=>{cat=b.dataset.filter;qsa('[data-filter]').forEach(t=>{t.classList.toggle('active',t===b);t.setAttribute('aria-pressed',String(t===b))});filter()});
 if(search)search.addEventListener('input',filter);
+const reset=qs('[data-reset-filter]');if(reset) reset.onclick=()=>{cat='all';if(search) search.value='';qsa('[data-filter]').forEach(t=>{const on=t.dataset.filter==='all';t.classList.toggle('active',on);t.setAttribute('aria-pressed',String(on))});filter();search?.focus()};
+qsa('.navbar nav a').forEach(a=>a.addEventListener('click',()=>{qs('.navbar nav').classList.remove('open');menu.setAttribute('aria-expanded','false')}));
 save();
